@@ -1,0 +1,19 @@
+
+ CH  7 ][ Elapsed: 42 s ][ 2026-06-01 15:26 
+
+ BSSID              PWR  Beacons    #Data, #/s  CH   MB   ENC CIPHER  AUTH ESSID
+
+ AA:BB:CC:00:01:01  -81       26        0    0  10  130   WPA2 CCMP   PSK  <length:  0>                
+ AA:BB:CC:00:01:02  -80       22       18    0  10  130   WPA2 CCMP   PSK  REDE_VIZINHA_1                  
+ AA:BB:CC:00:01:03  -60       31        0    0   9   65   WPA2 CCMP   PSK  IMPRESSORA_WIFI_LAB_03      
+ AA:BB:CC:00:01:04  -69       65        0    0   9  130   WPA2 CCMP   PSK  REDE_ALVO_LAB               
+ AA:BB:CC:00:01:05  -80       25        0    0   7  270   WPA2 CCMP   PSK  REDE_VIZINHA_LAB_02          
+ AA:BB:CC:DD:EE:01  -37       61      404   21   9  130   WPA2 CCMP   PSK  REDE_ALVO_LAB               
+
+ BSSID              STATION            PWR   Rate    Lost    Frames  Notes  Probes
+
+ AA:BB:CC:DD:EE:01  11:22:33:00:02:01  -80    5e- 6e     0        6                                     
+ AA:BB:CC:DD:EE:01  11:22:33:44:55:01  -42   24e-24e   932      398                                     
+ AA:BB:CC:DD:EE:01  11:22:33:00:02:02  -68    0 - 1e     5        8                                     
+ AA:BB:CC:DD:EE:01  11:22:33:00:02:03  -60   24e-24e     0       15                                     
+ AA:BB:CC:DD:EE:01  11:22:33:00:02:04  -48    0 - 1      0       98                                     

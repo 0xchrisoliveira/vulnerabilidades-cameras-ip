@@ -1,0 +1,84 @@
+RESUMO – RELATÓRIO PARCIAL
+Este relatório parcial apresenta uma análise inicial de segurança de uma câmera IP de baixo custo baseada na plataforma Xiongmai, que utiliza o protocolo proprietário Sofia/NETSurveillance exposto na porta TCP 34567. O objetivo é identificar vulnerabilidades exploráveis a partir da rede local, sem ainda considerar cenários WAN. A metodologia envolveu montagem de um ambiente de laboratório isolado, varredura de portas, captura de tráfego entre o software VMS oficial (Windows) e a câmera, e comparação com descrições públicas do protocolo DVRIP/Sofia. Os resultados mostram transmissão de credenciais administrativas em texto claro, ausência de criptografia de transporte no fluxo de vídeo e forte dependência de software proprietário, dificultando o uso de ferramentas abertas. Estes achados indicam quebra significativa de confidencialidade em redes locais e servirão de base para futuras análises em cenários de exposição via Internet.​
+
+1 INTRODUÇÃO GERAL
+Câmeras IP de baixo custo vêm sendo amplamente empregadas em ambientes domésticos e corporativos como parte do ecossistema de Internet das Coisas (IoT), muitas vezes sem a devida atenção a requisitos mínimos de segurança. Estudos recentes demonstram que esse tipo de dispositivo costuma apresentar credenciais padrão, autenticação fraca e transmissão de dados em texto claro, o que as torna alvos frequentes de ataques (ABDALLA; VAROL, 2020; WEIDMAN, 2014). Entre os fabricantes de soluções de CFTV de baixo custo destaca‑se a plataforma Xiongmai, cujo firmware é utilizado por diversas marcas genéricas e que historicamente já esteve associada a vulnerabilidades graves, incluindo backdoors e falhas de autenticação (HABR, 2020; VULDB, 2018).​​
+
+O presente relatório parcial foca uma câmera IP genérica baseada em Xiongmai que utiliza o protocolo proprietário Sofia/NETSurveillance (DVRIP) sobre a porta TCP 34567, sem expor serviços RTSP ou HTTP tradicionais. A análise nesta etapa restringe‑se ao cenário de rede local (LAN), avaliando a segurança da comunicação entre o software VMS oficial, executado em um host Windows, e o dispositivo de vigilância, à luz de trabalhos prévios sobre vulnerabilidades em câmeras IP e protocolos proprietários (ABDALLA; VAROL, 2020; SHPILKIN, 2019; OPENIPC, 2023).​​
+
+2 OBJETIVOS
+2.1 Objetivo geral
+Avaliar, em ambiente de rede local, as vulnerabilidades de confidencialidade e controle presentes na comunicação entre uma câmera IP baseada em Xiongmai/Sofia e o software VMS oficial, identificando riscos para usuários e organizações.
+
+2.2 Objetivos específicos
+Mapear a superfície de exposição da câmera na LAN por meio de varredura de portas e identificação de serviços.
+
+Capturar e analisar o tráfego entre o VMS (Windows) e a câmera na porta TCP 34567, reconstruindo o processo de autenticação e comandos de controle.
+
+Verificar se credenciais, identificadores de sessão e fluxos de vídeo/audio são transmitidos em texto claro ou com proteção criptográfica.​
+
+Comparar o comportamento observado com descrições públicas do protocolo DVRIP/Sofia e bibliotecas de engenharia reversa disponíveis.​
+
+Avaliar, de forma preliminar, a possibilidade de substituir o VMS por ferramentas abertas (NVRs e bibliotecas) no contexto de LAN.​
+
+3 METODOLOGIA
+Os experimentos foram conduzidos em uma rede de laboratório isolada (“Rede‑Pesquisa”), composta por três nós: (i) câmera IP Xiongmai/Sofia configurada em 192.168.0.101; (ii) host Windows 10 em 192.168.0.100 executando o VMS oficial; e (iii) estação de auditoria com Kali Linux em 192.168.0.103, equipada com Nmap, tcpdump, Wireshark e ambiente Python. A conectividade WAN foi desabilitada, garantindo que todo o tráfego estudado se mantivesse no domínio da LAN.
+
+A metodologia adotada seguiu etapas inspiradas em trabalhos prévios de teste de segurança em câmeras IP e dispositivos IoT (ABDALLA; VAROL, 2020; RC_IOTSMS, 2021). [file:084ea30d-977a-4f90-8cfc-a1a409919071] Inicialmente, realizou‑se varredura de portas na câmera com Nmap (-p-), verificando que apenas a porta TCP 34567 encontrava‑se aberta, enquanto interfaces usuais de câmeras IP (HTTP/80, RTSP/554, ONVIF) não respondiam, sugerindo dependência exclusiva do protocolo proprietário Sofia. Em seguida, com o VMS conectado à câmera e exibindo vídeo em tempo real, foram executadas capturas de tráfego com Wireshark, filtrando a porta 34567, e utilizados recursos como “Follow TCP Stream” para reconstruir mensagens trocadas entre cliente e servidor.​
+
+A estrutura das mensagens foi comparada com descrições publicadas do protocolo DVRIP/Sofia, especialmente a documentação comunitária da biblioteca dvrip, do projeto python-dvr e de um gist contendo códigos de comando (SHPILKIN, 2019; OPENIPC, 2023; EKWOODRICH, 2017). Foram ainda realizados experimentos com bibliotecas e NVRs abertos (por exemplo, netsurv, python-dvr, Shinobi e iSpy/Agent DVR) para testar a possibilidade de acessar o vídeo sem o VMS, o que permitiu avaliar limitações de interoperabilidade e confirmar a ausência de RTSP/HTTP funcionais.​
+
+4 RESULTADOS E DISCUSSÃO
+4.1 Exposição de credenciais na LAN
+As capturas de tráfego revelaram que o processo de autenticação da câmera é realizado por meio de uma mensagem JSON enviada sobre TCP, contendo os campos Name: "Login", LoginType: "DVRIP-Web", UserName e PassWord, todos transmitidos em texto claro, sem criptografia de transporte ou uso de funções de hash. A resposta da câmera inclui um SessionID em formato hexadecimal e parâmetros que indicam suportar inclusive modos sem criptografia (“NONE”), reforçando a fragilidade do desenho do protocolo. Esse comportamento é consistente com vulnerabilidades já reportadas em dispositivos Xiongmai e contraria recomendações clássicas de proteção de credenciais em redes (HABR, 2020; STALLINGS, 2017).
+
+Na prática, qualquer nó localizado na mesma LAN que consiga observar o tráfego entre o VMS e a câmera — por exemplo, por meio de sniffing passivo ou ataque de man‑in‑the‑middle — pode extrair usuário e senha administrativos, comprometendo integralmente a confidencialidade do sistema de vigilância. Esse cenário se alinha a achados de outros estudos de caso com câmeras IP, que apontam a persistência de credenciais expostas e autenticação inadequada em dispositivos IoT (ABDALLA; VAROL, 2020).​
+
+4.2 Comandos de controle e sessão
+Após o login bem‑sucedido, o VMS passa a enviar uma série de comandos Sofia encapsulados em JSON, como SystemInfo, SystemFunction, General.General, General.Location, OPTimeQuery, OPUTCTimeSetting, OPPTZControl e KeepAlive, todos utilizando o SessionID retornado pela câmera. Esses comandos permitem consultar e alterar parâmetros críticos (fuso horário, idioma, formato de vídeo, PTZ, áudio), comprovando que o controle do dispositivo é realizado inteiramente sobre o protocolo proprietário sem qualquer camada criptográfica adicional.​
+
+Como a estrutura geral dessas mensagens coincide com descrições de DVRIP/Sofia presentes em bibliotecas públicas (SHPILKIN, 2019; OPENIPC, 2023), um invasor que capture o SessionID pode, em tese, reproduzir os mesmos comandos a partir de scripts Python, automatizando o controle da câmera sem uso do VMS. Essa possibilidade de session hijacking em LAN é coerente com modelos de ameaça discutidos na literatura de IoT e de testes de penetração (WEIDMAN, 2014; RC_IOTSMS, 2021).
+
+4.3 Tráfego de vídeo sem criptografia
+O início do fluxo de vídeo ocorre quando o VMS envia o comando OPMonitor com ação Start, especificando canal, tipo de stream e modo de transporte. A partir desse ponto, observa‑se no Wireshark grande volume de pacotes TCP da câmera para o host Windows contendo payload binário sem JSON aparente, compatível com segmentos de vídeo H.264/H.265 encapsulados no framing do protocolo Sofia, também descrito em trabalhos de engenharia reversa (EKWOODRICH, 2017).​
+
+Apesar de dificuldades práticas para reconstruir esse fluxo com ferramentas abertas, a possibilidade de capturar e armazenar todos os pacotes de vídeo em arquivos .pcapng demonstra uma quebra de confidencialidade relevante: um atacante na LAN pode arquivar o conteúdo multimídia e processá‑lo offline, mesmo sem decodificação em tempo real. Essa característica foi igualmente observada em outros estudos de segurança de câmeras IP, que apontam impactos diretos na privacidade dos usuários (ABDALLA; VAROL, 2020).​
+
+4.4 Limitações de interoperabilidade
+Varreduras adicionais e tentativas de descoberta de URLs RTSP/HTTP com base na base de dados do iSpyConnect para dispositivos Xiongmai/XMeye não identificaram qualquer serviço padronizado exposto por esta câmera além da porta TCP 34567. Consequentemente, NVRs de código aberto, como Shinobi e iSpy/Agent DVR, que dependem de RTSP/HTTP/ONVIF, não foram capazes de consumir o stream de vídeo, reforçando a dependência de software proprietário para acesso às funcionalidades básicas.​
+
+Mesmo bibliotecas específicas para DVRIP/Sofia, como netsurv, python-dvr e dvrip, apresentaram inconsistências de protocolo quando aplicadas a este firmware, resultando em timeouts e ausência de vídeo, apesar do conhecimento prévio de estrutura de mensagens (SHPILKIN, 2019; OPENIPC, 2023; XYANGKUN, 2019). Esse quadro ilustra um cenário de lock‑in tecnológico e segurança por obscuridade, frequentemente criticado em estudos de segurança de IoT (HABR, 2020; IPCAMTALK, 2019).​
+
+5 CONSIDERAÇÕES PARCIAIS/FINAIS
+Como relatório parcial, este trabalho demonstra que a câmera IP analisada apresenta vulnerabilidades estruturais graves quando observada sob a perspectiva da rede local. A ausência de criptografia de transporte no protocolo Sofia/NETSurveillance, a transmissão de credenciais em texto claro, o uso de identificadores de sessão reutilizáveis e a falta de interfaces padronizadas (RTSP/HTTP/ONVIF) resultam em um cenário no qual um atacante com acesso à LAN pode capturar credenciais, controlar o dispositivo e interceptar vídeo com relativa facilidade.​
+
+Até este ponto, a análise restringiu‑se ao domínio da LAN, sem avaliar o comportamento do dispositivo em cenários WAN, como exposição direta da porta 34567 à Internet ou uso de serviços em nuvem eventualmente embutidos no firmware. Trabalhos correlatos indicam que muitas câmeras IP utilizam backends em nuvem e técnicas de “P2P cloud” para acesso remoto, o que amplia a superfície de ataque e pode introduzir novas vulnerabilidades (ABDALLA; VAROL, 2020). A próxima etapa da pesquisa consistirá em investigar o comportamento da câmera quando conectada a uma rede com acesso WAN controlado, avaliando potenciais riscos de exposição na Internet e comparando os achados com estudos sobre roteadores domésticos e outros dispositivos IoT amplamente distribuídos (YE et al., 2024).​
+
+6 REFERÊNCIAS BIBLIOGRÁFICAS
+ABDALLA, P. A.; VAROL, C. Testing IoT security: The case study of an IP camera. In: IEEE INTERNATIONAL CONFERENCE, 2020. Proceedings… [S.l.: s.n.], 2020. p. 1‑7.​
+
+EKWOODRICH. Reference codes for the DVRIP/Sonia TCP protocol. 2017. Disponível em: <https://gist.github.com/ekwoodrich/a6d7b8db8f82adf107c3c366e61fd36f\>. Acesso em: 10 dez. 2025.​
+
+HABR. 0day vulnerability (backdoor) in firmware for Xiongmai-based devices. 2020. Disponível em: <https://habr.com/en/articles/486856/\>. Acesso em: 10 dez. 2025.​
+
+IPCAMTALK. How to: Set custom video encoding parameters for any camera that uses “CMS” for configuration. 2019. Disponível em: <https://ipcamtalk.com/threads/how-to-set-custom-video-encoding-parameters-for-any-camera-that-uses-cms-for-configuration.38050/\>. Acesso em: 10 dez. 2025.​
+
+ISPY. XMEye IP Camera Setup Guide – ONVIF, RTSP and other URLs. 2019. Disponível em: <https://www.ispyconnect.com/camera/xmeye\>. Acesso em: 10 dez. 2025.​
+
+ISPY. iSpy – Best Video Surveillance and Security Camera Software. 2024. Disponível em: <https://www.ispyconnect.com\>. Acesso em: 10 dez. 2025.​
+
+OPENIPC. python-dvr – library for configuring a wide range of IP cameras that use the NETSurveillance ActiveX plugin. GitHub, 2023. Disponível em: <https://github.com/OpenIPC/python-dvr\>. Acesso em: 10 dez. 2025.​
+
+RC_IOTSMS. [Título do artigo RC_IOTSMS2021_22]. 2021. (Preencher conforme capa do PDF RC_IOTSMS2021_22). [file:084ea30d-977a-4f90-8cfc-a1a409919071]
+
+SHPILKIN, A. Python DVRIP (Xiongmai, XMEye, Sofia protocol) library and tools. GitHub, 2019. Disponível em: <https://github.com/alexshpilkin/dvrip\>. Acesso em: 10 dez. 2025.​
+
+STALLINGS, W. Criptografia e segurança de redes: princípios e práticas. 7. ed. São Paulo: Pearson, 2017. [file:2bd35267-f885-49a6-89fc-4930a7507c10]
+
+VULDB. XiongMai IP Camera/DVR NetSurveillance Web Interface vulnerabilities. 2018–2025. Disponível em: <https://vuldb.com\>. Acesso em: 10 dez. 2025.​
+
+WEIDMAN, G. Penetration testing: a hands-on introduction to hacking. San Francisco: No Starch Press, 2014. [file:9f10c8fc-0b98-46a9-bf53-e39ef7edc841]
+
+XYANGKUN. python-dvr. GitHub, 2019. Disponível em: <https://github.com/xyyangkun/python-dvr\>. Acesso em: 10 dez. 2025.​
+
+YE, J. et al. Exposed by default: A security analysis of home router default settings. In: ASIA CCS ’24. Proceedings… New York: ACM, 2024. [S.l.: s.n.], 2024. p. 1‑17.​

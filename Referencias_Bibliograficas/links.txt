@@ -1,0 +1,5 @@
+https://wiki.elvis.science/index.php?title=IOT_Security:_Pentesting_on_IP_Cameras
+
+Analysis of Penetration Testing Methods for Specific IoT Device: IP Camera
+
+https://doi.org/10.1109/SIST61555.2024.10629431

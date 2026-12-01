@@ -1,0 +1,52 @@
+# =====================================================================
+# Pastas locais e backup integral (solicitadas para exclusão do Git)
+# =====================================================================
+307c/
+bkp/
+
+# =====================================================================
+# Materiais de apoio local / apresentação / rascunhos
+# =====================================================================
+apresentacao/
+memes/
+DESIGN.md
+Relatorios_Finais/Rascunhos/
+Relatorios_Finais/*_assinado.pdf
+
+# =====================================================================
+# Capturas brutas de tráfego e mídia (contêm tokens de sessão, PII,
+# BSSIDs residenciais e quadros de vídeo do ambiente doméstico)
+# =====================================================================
+*.pcap
+*.pcapng
+*.cap
+*.mitm
+Capturas_e_Evidencias/Mitmproxy/filtered_flows
+*.h264
+*.mp4
+*.mkv
+
+# =====================================================================
+# Binários executáveis de terceiros e PDFs com direitos autorais
+# =====================================================================
+Ferramentas/**/*.exe
+Ferramentas/**/*.dll
+Ferramentas/**/*.msi
+Referencias_Bibliograficas/*.pdf
+Referencias_Bibliograficas/*.epub
+
+# =====================================================================
+# Variáveis de ambiente, segredos locais, Python e SO
+# =====================================================================
+.env
+.env.*
+*.pem
+*.key
+*.crt
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+~$*
+.DS_Store
+Thumbs.db

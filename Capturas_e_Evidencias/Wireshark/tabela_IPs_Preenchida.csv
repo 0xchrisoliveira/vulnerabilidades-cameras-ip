@@ -1,0 +1,10 @@
+IP de Destino,Empresa / Infraestrutura (OSINT),Localização Base,Finalidade Estimada,Volume Transferido (Aprox.)
+114.114.114.114,114DNS (Nanjing Trust Networks),China,Resolução de DNS (Hardcoded),152 bytes
+40.119.6.228,Microsoft Azure,EUA (Texas),Sincronização NTP (Relógio),180 bytes
+184.72.40.70,Amazon AWS,EUA,Servidor de Autenticação / API,3.584 bytes
+52.9.247.212,Amazon AWS,EUA,Servidor de Autenticação / P2P,13.680 bytes
+1.178.37.5,Huawei Cloud (APNIC),Ásia-Pacífico,Gerenciamento P2P / Telemetria,19.712 bytes
+124.81.4.14,Huawei Cloud (APNIC),Ásia-Pacífico,Gerenciamento P2P / Telemetria,24.756 bytes
+110.238.98.30,Huawei Cloud,Brasil (São Paulo),Túnel de Vídeo P2P (Streaming),31.690 bytes
+110.238.98.25,Huawei Cloud,Brasil (São Paulo),Túnel de Vídeo P2P (Streaming),37.666 bytes
+110.238.98.23,Huawei Cloud,Brasil (São Paulo),Túnel de Vídeo P2P (Streaming),58.930 bytes
